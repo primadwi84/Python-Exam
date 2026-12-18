@@ -1,0 +1,9 @@
+<h1>Welcome, {username}!</h1>
+
+Your customer account is ready.
+Please visit our website to check your order #{order_id}.
+
+For your security, keep your password safe.
+If you have a question, contact our customer support team.
+
+Your order will be delivered tomorrow.

@@ -1,0 +1,9 @@
+<h1>Bienvenue, {nom_utilisateur} !</h1>
+
+Votre compte acheteur est prêt.
+Veuillez visiter notre page web pour vérifier votre commande.
+
+Pour votre sécurité, gardez votre mot de passe en sécurité.
+Si vous avez une question, contactez notre équipe d'assistance client.
+
+Votre commande sera livrée demain.
