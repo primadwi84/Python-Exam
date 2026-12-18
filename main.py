@@ -1,6 +1,7 @@
 import json, os, re, urllib.request, urllib.parse, urllib.error, unittest, sys
 from collections import Counter
 from datetime import datetime
+from typing import Any
 
 # 1. CONFIGURATION
 API_ENDPOINT = "https://api.languagetool.org/v2/check"
@@ -29,7 +30,7 @@ GLOSSARY = {
 }
 
 # 2. USER INPUT
-def get_user_input():
+def get_user_input() -> tuple[str, str]:
     try:
         with open(SOURCE_FILE, "r", encoding="utf-8") as file:
             source_text = file.read().strip()
@@ -56,7 +57,7 @@ def get_user_input():
     return source_text, target_text
 
 # 3. PLACEHOLDER CHECKER
-def check_placeholders(source_text, target_text):
+def check_placeholders(source_text: str, target_text: str) -> list[dict[str, Any]]:
     pattern = r"\{[^{}]+\}|%[sdif]"
 
     source_placeholders = Counter(
@@ -91,11 +92,10 @@ def check_placeholders(source_text, target_text):
     return issues
 
 # 4. TERMINOLOGY CHECKER
-def check_terminology(source_text, target_text, glossary):
+def check_terminology(source_text: str, target_text: str, glossary: dict[str, str]) -> list[dict[str, Any]]:
     issues = []
 
     for english_term, french_term in glossary.items():
-
         source_pattern = (
             r"(?<!\w)" + re.escape(english_term) + r"(?!\w)"
         )
@@ -130,15 +130,14 @@ def check_terminology(source_text, target_text, glossary):
     return issues
 
 # 5. HTML/XML TAG CHECKER
-def check_tags(source_text, target_text):
+def check_tags(source_text: str, target_text: str) -> list[dict[str, Any]]:
     pattern = r"<\s*(/?)\s*([A-Za-z][\w:.-]*)\b[^>]*?(/?)\s*>"
 
-    def extract_tags(text):
+    def extract_tags(text: str) -> Counter[tuple[str, str]]:
 
         tags = []
 
         for match in re.finditer(pattern, text):
-
             closing_slash = match.group(1)
             tag_name = match.group(2).lower()
             self_closing_slash = match.group(3)
@@ -178,7 +177,7 @@ def check_tags(source_text, target_text):
     return issues
 
 # 6. GRAMMAR AND SPELLING CHECKER
-def check_grammar(target_text):
+def check_grammar(target_text: str) -> tuple[list[dict[str, Any]], str | None]:
     data = urllib.parse.urlencode({
         "text": target_text,
         "language": TARGET_LANGUAGE
@@ -194,7 +193,6 @@ def check_grammar(target_text):
     )
 
     try:
-
         with urllib.request.urlopen(
             request,
             timeout=REQUEST_TIMEOUT
@@ -207,7 +205,6 @@ def check_grammar(target_text):
         issues = []
 
         for match in result.get("matches", []):
-
             replacements = [
                 item.get("value", "")
                 for item in match.get("replacements", [])[:3]
@@ -246,7 +243,7 @@ def check_grammar(target_text):
         return [], "Could not read the LanguageTool response."
 
 # 7. REPORT GENERATOR
-def generate_report(source_text, target_text, results, api_error=None):
+def generate_report(source_text: str, target_text: str, results: list[dict[str, Any]], api_error: str | None = None) -> dict[str, Any]:
     errors = [
         issue for issue in results
         if issue["severity"] == "ERROR"
@@ -284,9 +281,8 @@ def generate_report(source_text, target_text, results, api_error=None):
     return report
 
 # 8. SAVE REPORT AS JSON
-def save_report(report):
+def save_report(report: dict[str, Any]) -> str | None:
     try:
-
         os.makedirs(REPORT_DIR, exist_ok=True)
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -295,7 +291,6 @@ def save_report(report):
         file_path = os.path.join(REPORT_DIR, filename)
 
         with open(file_path, "w", encoding="utf-8") as file:
-
             json.dump(
                 report,
                 file,
@@ -311,7 +306,7 @@ def save_report(report):
         return None
 
 # 9. DISPLAY REPORT
-def display_report(report):
+def display_report(report: dict[str, Any]) -> None:
     print("\n" + "=" * 55)
     print("LOCALIZATION QUALITY ASSURANCE REPORT")
     print("=" * 55)
@@ -379,14 +374,13 @@ def display_report(report):
     print("=" * 55)
 
 # 10. MAIN PROGRAM
-def main(): #Coordinates the entire localization QA workflow.
+def main() -> None: # Coordinates the entire localization QA workflow.
     print("=" * 55)
     print("WELCOME TO THE LQA ASSISTANT")
     print("English to French Translation Quality Checker")
     print("=" * 55)
 
     try:
-
         # Step 1: Read source and translation files.
         print(f"\nReading {SOURCE_FILE} and {TARGET_FILE}...")
 
@@ -433,7 +427,6 @@ def main(): #Coordinates the entire localization QA workflow.
             print(f"\nReport saved successfully: {saved_path}")
 
     except (FileNotFoundError, ValueError, OSError) as error:
-
         print(f"\nINPUT ERROR: {error}")
         print(
             f"Please make sure {SOURCE_FILE} and "
@@ -442,21 +435,21 @@ def main(): #Coordinates the entire localization QA workflow.
 
 # 11. UNIT TESTS
 class TestLQAAssistant(unittest.TestCase):
-    def test_placeholder_match(self):
+    def test_placeholder_match(self) -> None:
         result = check_placeholders(
             "Hello {username}",
             "Bonjour {username}"
         )
         self.assertEqual(result, [])
 
-    def test_placeholder_missing(self):
+    def test_placeholder_missing(self) -> None:
         result = check_placeholders(
             "Hello {username}",
             "Bonjour {user}"
         )
         self.assertTrue(len(result) > 0)
 
-    def test_terminology_match(self):
+    def test_terminology_match(self) -> None:
         result = check_terminology(
             "Welcome, customer!",
             "Bienvenue, client !",
@@ -464,7 +457,7 @@ class TestLQAAssistant(unittest.TestCase):
         )
         self.assertEqual(result, [])
 
-    def test_terminology_mismatch(self):
+    def test_terminology_mismatch(self) -> None:
         result = check_terminology(
             "Welcome, customer!",
             "Bienvenue, acheteur !",
@@ -472,21 +465,21 @@ class TestLQAAssistant(unittest.TestCase):
         )
         self.assertTrue(len(result) > 0)
 
-    def test_tags_match(self):
+    def test_tags_match(self) -> None:
         result = check_tags(
             "<b>Hello</b>",
             "<b>Bonjour</b>"
         )
         self.assertEqual(result, [])
         
-    def test_tags_mismatch(self):
+    def test_tags_mismatch(self) -> None:
         result = check_tags(
             "<b>Hello</b>",
             "Bonjour"
         )
         self.assertTrue(len(result) > 0)
 
-    def test_report_generation(self):
+    def test_report_generation(self) -> None:
         report = generate_report(
             "Hello",
             "Bonjour",

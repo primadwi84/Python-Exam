@@ -1,0 +1,42 @@
+{
+    "project": "Localization Quality Assurance Assistant",
+    "date": "2026-12-18T20:46:18",
+    "language_pair": "en-fr",
+    "source_file": "english.txt",
+    "target_file": "french.txt",
+    "source_text": "<h1>Welcome, {username}!</h1>\n\nYour customer account is ready.\nPlease visit our website to check your order #{order_id}.\n\nFor your security, keep your password safe.\nIf you have a question, contact our customer support team.\n\nYour order will be delivered tomorrow.",
+    "target_text": "<h1>Bienvenue, {nom_utilisateur} !</h1>\n\nVotre compte acheteur est prêt.\nVeuillez visiter notre page web pour vérifier votre commande.\n\nPour votre sécurité, gardez votre mot de passe en sécurité.\nSi vous avez une question, contactez notre équipe d'assistance client.\n\nVotre commande sera livrée demain.",
+    "status": "FAILED",
+    "total_errors": 2,
+    "total_warnings": 2,
+    "api_error": null,
+    "issues": [
+        {
+            "severity": "ERROR",
+            "check": "Placeholder consistency",
+            "message": "Missing placeholders: {'{username}': 1, '{order_id}': 1}"
+        },
+        {
+            "severity": "ERROR",
+            "check": "Placeholder consistency",
+            "message": "Unexpected placeholders: {'{nom_utilisateur}': 1}"
+        },
+        {
+            "severity": "WARNING",
+            "check": "Terminology consistency",
+            "source_term": "website",
+            "expected_translation": "site web",
+            "message": "The expected French term 'site web' was not found in the translation.",
+            "explanation": "The English source contains 'website', but the glossary requires it to be translated as 'site web'. Check whether the chosen French wording is appropriate and consistent with the glossary."
+        },
+        {
+            "severity": "WARNING",
+            "check": "Grammar and spelling",
+            "message": "Faute de frappe possible trouvée.",
+            "context": "<h1>Bienvenue, {nom_utilisateur} !</h1>  Votre compte acheteur est prêt...",
+            "flagged_text": "nom_utilisateur",
+            "suggestions": [],
+            "rule_description": "Faute de frappe possible"
+        }
+    ]
+}
